@@ -55,3 +55,8 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+.vs
+
+# Keep out potential user-specific AOC input
+Core/Day*/*input*.txt

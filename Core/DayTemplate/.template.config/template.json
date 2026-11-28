@@ -1,0 +1,78 @@
+﻿{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Ben Brandt",
+  "classifications": [ "C#" ],
+  "name": "Advent of Code Daily Challenge Template",
+  "identity": "BenBrandt.AdventOfCode.Day",
+  "shortName": "bb.aoc.day",
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+
+  "symbols": {
+    "Year": {
+      "type": "parameter",
+      "datatype": "int",
+      "description": "Year",
+      "isRequired": true,
+      "replaces": "{{Year}}",
+      "fileRename": "{{Year}}"
+    },
+    "DayNumber": {
+      "type": "parameter",
+      "datatype": "int",
+      "description": "Day number",
+      "isRequired": true,
+      "replaces": "{{DayNumber}}",
+      "fileRename": "{{DayNumber}}"
+    },
+    "DayNumberPadded": {
+      "type": "derived",
+      "valueSource": "DayNumber",
+      "valueTransform": "minimumTwoDigitNumber",
+      "replaces": "{{DayNumberPadded}}",
+      "fileRename": "{{DayNumberPadded}}"
+    },
+    "Name": {
+      "type": "parameter",
+      "datatype": "string",
+      "description": "The name of the challenge (can contain spaces).",
+      "isRequired": true,
+      "replaces": "{{Name}}"
+    },
+    "NamePascalCase": {
+      "type": "derived",
+      "valueSource": "Name",
+      "valueTransform": "noSpaces",
+      "replaces": "{{NamePascalCase}}",
+      "fileRename": "{{NamePascalCase}}"
+    }
+  },
+
+  "forms": {
+    "noSpaces": {
+      "identifier": "replace",
+      "pattern": " ",
+      "replacement": ""
+    },
+    "minimumTwoDigitNumber": {
+      "identifier": "replace",
+      "pattern": "^([0-9])$",
+      "replacement": "0$1"
+    }
+  },
+
+  "sources": [
+    {
+      "source": "./",
+      "target": "./",
+      "include": [
+        "**"
+      ],
+      "rename": {
+        "{{NamePascalCase}}.cs.txt": "{{NamePascalCase}}.cs"
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+﻿using Core.Shared.Modules;
+using Core.Shared.Extensions;
+
+namespace Core.Day{{DayNumberPadded}};
+
+public class {{NamePascalCase}} : BaseDayModule
+{
+    public {{NamePascalCase}}(ITestOutputHelper outputHelper) : base(outputHelper) { }
+
+    public override DayInfo DayInfo => new({{Year}}, {{DayNumber}}, "{{Name}}");
+
+    [Fact] public void Part1_Sample() => ExecutePart1(SampleData()).ShouldBe(-1);
+    [Fact] public void Part1() => ExecutePart1(InputData());
+
+    [Fact] public void Part2_Sample() => ExecutePart2(SampleData()).ShouldBe(-1);
+    [Fact] public void Part2() => ExecutePart2(InputData());
+
+    public long ExecutePart1(string data)
+    {
+        var solution = 0;
+        WriteLine($"Solution: {solution}");
+        return solution;
+    }
+
+    public long ExecutePart2(string data)
+    {
+        var solution = 0;
+        WriteLine($"Solution: {solution}");
+        return solution;
+    }
+}
