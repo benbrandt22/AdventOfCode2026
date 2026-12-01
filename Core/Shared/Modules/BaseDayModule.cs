@@ -20,7 +20,21 @@ namespace Core.Shared.Modules
         protected string SampleData() => _inputDataProvider.GetInputData(DayInfo, InputType.Sample);
         protected string InputData() => _inputDataProvider.GetInputData(DayInfo, InputType.Input);
 
-        
-        public void WriteLine(string line) => _testOutputHelper.WriteLine(line);
+        /// <summary>
+        /// Writes the provided line to the test output, followed by <see cref="Environment.NewLine"/>.
+        /// </summary>
+        public void WriteLine(string? line) => _testOutputHelper.WriteLine(line ?? string.Empty);
+
+        /// <summary>
+        /// Writes each of the provided lines to the test output,
+        /// each followed by <see cref="Environment.NewLine"/>.
+        /// </summary>
+        public void WriteLines(IEnumerable<string> lines) => lines.ToList().ForEach(WriteLine);
+
+        /// <summary>
+        /// Writes each of the provided items to the test output, rendered
+        /// via <see cref="object.ToString"/>, each followed by <see cref="Environment.NewLine"/>.
+        /// </summary>
+        public void WriteLines<T>(IEnumerable<T> items) => WriteLines(items.Select(item => item?.ToString() ?? ""));
     }
 }
