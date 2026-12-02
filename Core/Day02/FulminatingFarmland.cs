@@ -15,6 +15,13 @@ public class FulminatingFarmland : BaseDayModule
     [Fact] public void Part1_Sample4() => ExecutePart1("vvvvvv").ShouldBe(35);
     [Fact] public void Part1() => ExecutePart1(InputData());
 
+    [Fact] public void Part2_Sample1() => ExecutePart2("rybryb").ShouldBe(32);
+    [Fact] public void Part2_Sample2() => ExecutePart2("vrvbvg").ShouldBe(33);
+    [Fact] public void Part2_Sample3() => ExecutePart2("groovyyoyo").ShouldBe(55);
+    [Fact] public void Part2_Sample4() => ExecutePart2("roygbvroygbvroygbv").ShouldBe(103);
+
+    [Fact] public void Part2() => ExecutePart2(InputData());
+
 
     [Theory]
     [InlineData("roygbv", 'r', 'o', 1)]
@@ -31,39 +38,52 @@ public class FulminatingFarmland : BaseDayModule
         distance.ShouldBe(expectedDistance);
     }
 
-
-    [Fact] public void Part2_Sample() => ExecutePart2(SampleData()).ShouldBe(-1);
-    [Fact] public void Part2() => ExecutePart2(InputData());
+    private string LoadProgram(string data)
+    {
+        var program = data.ToLines(removeEmptyLines: true).First();
+        WriteLine($"Loaded Program: {program}");
+        return program;
+    }
 
     public long ExecutePart1(string data)
     {
         var waypointPattern = "roygbv";
         var program = LoadProgram(data);
 
-        var totalDistance = 0;
-        var currentWaypoint = waypointPattern[0];
-        foreach (var w in program)
-        {
-            var thisDistance = NextDistance(waypointPattern, currentWaypoint, w);
-            totalDistance += thisDistance;
-            currentWaypoint = w;
-        }
-
-        var solution = totalDistance;
+        var solution = GetProgramDistance(waypointPattern, program);
         WriteLine($"Solution: {solution}");
         return solution;
     }
 
     public long ExecutePart2(string data)
     {
-        var solution = 0;
+        var waypointPattern = "roygbv";
+        var program = LoadProgram(data).ToList();
+
+        // rearrange the program to maximize the distance
+        var currentWaypoint = waypointPattern[0];
+        var newProgram = string.Empty;
+
+        while (program.Count > 0)
+        {
+            // find the farthest waypoint from the current waypoint
+            var farthestWaypoint = program
+                .Select(w => new { Waypoint = w, Distance = NextDistance(waypointPattern, currentWaypoint, w) })
+                .OrderByDescending(x => x.Distance)
+                .First().Waypoint;
+            newProgram += farthestWaypoint;
+            program.Remove(farthestWaypoint);
+            currentWaypoint = farthestWaypoint;
+        }
+
+        WriteLine($"Rearranged Program: {newProgram}");
+
+        var solution = GetProgramDistance(waypointPattern, newProgram);
         WriteLine($"Solution: {solution}");
         return solution;
     }
 
-    private string LoadProgram(string data) => data.ToLines(removeEmptyLines: true).First();
-
-    private int NextDistance(string pattern, char currentWaypoint, char targetWaypoint)
+    private static int NextDistance(string pattern, char currentWaypoint, char targetWaypoint)
     {
         var currentIndex = pattern.IndexOf(currentWaypoint);
         var targetIndex = pattern.IndexOf(targetWaypoint);
@@ -78,4 +98,18 @@ public class FulminatingFarmland : BaseDayModule
         }
         return distance;
     }
+
+    private static int GetProgramDistance(string waypointPattern, string program)
+    {
+        var totalDistance = 0;
+        var currentWaypoint = waypointPattern[0];
+        foreach (var w in program)
+        {
+            var thisDistance = NextDistance(waypointPattern, currentWaypoint, w);
+            totalDistance += thisDistance;
+            currentWaypoint = w;
+        }
+        return totalDistance;
+    }
+
 }
