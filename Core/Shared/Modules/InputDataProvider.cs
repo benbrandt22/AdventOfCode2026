@@ -49,6 +49,7 @@ public class InputDataProvider
             throw new Exception($"Input download {year} Day {day} failed. {result.ReasonPhrase}");
 
         var text = await result.Content.ReadAsStringAsync();
+        Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
         await File.WriteAllTextAsync(filePath, text);
         await Task.Delay(1000); // Rate limit input downloads.
     }
