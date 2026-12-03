@@ -17,6 +17,32 @@
 
                 return source.Split(new string[] { "\r\n", "\r", "\n" }, splitOptions).ToList();
             }
+
+            /// <summary>
+            /// Converts a string to a 2D character grid, where each line is a row and each character is a column.
+            /// </summary>
+            public Grid<char> ToGrid(bool removeEmptyLines = false)
+            {
+                var lines = source.ToLines(removeEmptyLines);
+                var charArray = new char[lines[0].Length, lines.Count];
+                for (var y = 0; y < lines.Count; y++)
+                {
+                    for (var x = 0; x < lines[0].Length; x++)
+                    {
+                        charArray[x, y] = lines[y][x];
+                    }
+                }
+                return new Grid<char>(charArray);
+            }
+        }
+
+        extension(IEnumerable<string> strings)
+        {
+            /// <summary>
+            /// Joins the collection of strings together with the specified separator.
+            /// Acts as a shortcut to string.Join() to allow inline use with a collection of strings.
+            /// </summary>
+            public string JoinWith(string separator) => string.Join(separator, strings);
         }
     }
 }
