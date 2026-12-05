@@ -1,4 +1,6 @@
-﻿namespace Core.Shared.Extensions
+﻿using System.Text;
+
+namespace Core.Shared.Extensions
 {
     public static class StringExtensions
     {
@@ -16,6 +18,22 @@
                 }
 
                 return source.Split(new string[] { "\r\n", "\r", "\n" }, splitOptions).ToList();
+            }
+
+            /// <summary>
+            /// Returns the given string repeated
+            /// </summary>
+            public string Repeat(int count)
+            {
+                ArgumentOutOfRangeException.ThrowIfNegative(count, nameof(count));
+                if (string.IsNullOrEmpty(source) || count == 0)
+                {
+                    return string.Empty;
+                }
+
+                var builder = new StringBuilder(source.Length * count);
+                for (var i = 0; i < count; i++) builder.Append(source);
+                return builder.ToString();
             }
 
             /// <summary>
