@@ -4,7 +4,7 @@ namespace Core.Shared.Extensions
 {
     public static class StringExtensions
     {
-        extension(string source)
+        extension(string source) //TODO: stop using extension blocks for basic methods
         {
             /// <summary>
             /// Split a string into a list of lines, accounting for windows (\r\n) and linux (\n) line endings.
