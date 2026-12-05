@@ -10,7 +10,14 @@ public class PerilousPier : BaseDayModule
 
     public override DayInfo DayInfo => new(2026, 4, "Perilous Pier");
 
-    [Fact] public void Part1_Sample() => ExecutePart1(SampleData()).ShouldBe(16);
+    [Fact] public void Part1_Sample() => ExecutePart1("""
+        rgbrgbrgbr
+        ?rv
+        o??v???y
+        ??bg?v??
+        ??b?????
+        ???
+        """).ShouldBe(16);
     [Fact] public void Part1() => ExecutePart1(InputData());
 
     [Fact] public void Part2_Sample() => ExecutePart2("""

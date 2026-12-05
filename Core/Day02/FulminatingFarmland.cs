@@ -9,16 +9,21 @@ public class FulminatingFarmland : BaseDayModule
 
     public override DayInfo DayInfo => new(2026, 2, "Fulminating Farmland");
 
-    [Fact] public void Part1_Sample1() => ExecutePart1("obbvb").ShouldBe(16);
-    [Fact] public void Part1_Sample2() => ExecutePart1("roygbv").ShouldBe(11);
-    [Fact] public void Part1_Sample3() => ExecutePart1("vbgyor").ShouldBe(30);
-    [Fact] public void Part1_Sample4() => ExecutePart1("vvvvvv").ShouldBe(35);
+    [Theory]
+    [InlineData("obbvb", 16)]
+    [InlineData("roygbv", 11)]
+    [InlineData("vbgyor", 30)]
+    [InlineData("vvvvvv", 35)]
+    public void Part1_Sample(string input, long expected) => ExecutePart1(input).ShouldBe(expected);
     [Fact] public void Part1() => ExecutePart1(InputData());
 
-    [Fact] public void Part2_Sample1() => ExecutePart2("rybryb").ShouldBe(32);
-    [Fact] public void Part2_Sample2() => ExecutePart2("vrvbvg").ShouldBe(33);
-    [Fact] public void Part2_Sample3() => ExecutePart2("groovyyoyo").ShouldBe(55);
-    [Fact] public void Part2_Sample4() => ExecutePart2("roygbvroygbvroygbv").ShouldBe(103);
+
+    [Theory]
+    [InlineData("rybryb", 32)]
+    [InlineData("vrvbvg", 33)]
+    [InlineData("groovyyoyo", 55)]
+    [InlineData("roygbvroygbvroygbv", 103)]
+    public void Part2_Sample(string input, long expected) => ExecutePart2(input).ShouldBe(expected);
 
     [Fact] public void Part2() => ExecutePart2(InputData());
 

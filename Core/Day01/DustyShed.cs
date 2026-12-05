@@ -9,10 +9,34 @@ public class DustyShed : BaseDayModule
 
     public override DayInfo DayInfo => new(2026, 1, "Dusty Shed");
 
-    [Fact] public void Part1_Sample() => ExecutePart1(SampleData()).ShouldBe(186276);
+    private string SampleInput = """
+        57
+        57
+        55
+        57
+        76
+        78
+        57
+        45
+        43
+        78
+        43
+        76
+        43
+        78
+        57
+        45
+        57
+        76
+        43
+        43
+        76
+        """;
+
+    [Fact] public void Part1_Sample() => ExecutePart1(SampleInput).ShouldBe(186276);
     [Fact] public void Part1() => ExecutePart1(InputData());
 
-    [Fact] public void Part2_Sample() => ExecutePart2(SampleData()).ShouldBe(193050);
+    [Fact] public void Part2_Sample() => ExecutePart2(SampleInput).ShouldBe(193050);
     [Fact] public void Part2() => ExecutePart2(InputData());
 
     public long ExecutePart1(string data)

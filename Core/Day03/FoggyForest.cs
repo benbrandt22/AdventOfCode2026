@@ -11,10 +11,124 @@ public class FoggyForest : BaseDayModule
 
     public override DayInfo DayInfo => new(2026, 3, "Foggy Forest");
 
-    [Fact] public void Part1_Sample() => ExecutePart1(SampleData()).ShouldBe(5); // TODO: find a clean way to integrate all the other samples
+    [Theory]
+    [InlineData("""
+        #...#
+        .....
+        .....
+        .....
+        #...#
+        """, 1)]
+    [InlineData("""
+        .#..#
+        .....
+        .....
+        .#..#
+        .....
+        """, 1)]
+    [InlineData("""
+        .....
+        .....
+        .##..
+        .##..
+        .....
+        """, 1)]
+    [InlineData("""
+        #.###
+        .##.#
+        ##.##
+        .#.#.
+        .##.#
+        """, 1)]
+    [InlineData("""
+        .##..
+        .##.#
+        .....
+        #.##.
+        ..##.
+        """, 2)]
+    [InlineData("""
+        #...#
+        .....
+        ..#.#
+        .....
+        #.#.#
+        """, 2)]
+    [InlineData("""
+        #.#.#
+        .....
+        #.#.#
+        .....
+        #.#.#
+        """, 5)]
+    [InlineData("""
+        #####
+        #####
+        #####
+        #####
+        #####
+        """, 30)]
+    public void Part1_Sample(string data, long expected) => ExecutePart1(data).ShouldBe(expected);
+
     [Fact] public void Part1() => ExecutePart1(InputData());
 
-    [Fact] public void Part2_Sample() => ExecutePart2(SampleData()).ShouldBe(6);
+    [Theory]
+    [InlineData("""
+        #...#
+        .....
+        .....
+        .....
+        #...#
+        """, 1)]
+    [InlineData("""
+        .#...
+        ....#
+        .....
+        #....
+        ...#.
+        """, 1)]
+    [InlineData("""
+        ..#..
+        .....
+        #...#
+        .....
+        ..#..
+        """, 1)]
+    [InlineData("""
+        ....#..
+        .......
+        #......
+        .......
+        ......#
+        .......
+        ..#....
+        """, 1)]
+    [InlineData("""
+        ..#....
+        ....#..
+        .#....#
+        ...#...
+        #....#.
+        ..#....
+        ....#..
+        """, 6)]
+    [InlineData("""
+        #.###
+        .##.#
+        ##.##
+        .#.#.
+        .##.#
+        """, 5)]
+    [InlineData("""
+        #######
+        #######
+        #######
+        #######
+        #######
+        #######
+        #######
+        """, 196)]
+    public void Part2_Sample(string data, long expected) => ExecutePart2(data).ShouldBe(expected);
     [Fact] public void Part2() => ExecutePart2(InputData());
 
     public long ExecutePart1(string data)
