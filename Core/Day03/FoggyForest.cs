@@ -69,7 +69,7 @@ public class FoggyForest : BaseDayModule
         WriteLine($"Total 2-tree combinations: {allTwoTreeCombos.Count()}");
 
         // using a hashset to avoid counting the same square multiple times (since we can find the same square from different pairs of trees)
-        var foundSquares = new HashSet<TreeSquare>(new TreeSquareEqualityComparer());
+        var foundSquares = new HashSet<TreeSquare>();
 
         foreach (var pair in allTwoTreeCombos)
         {
@@ -118,24 +118,23 @@ public class FoggyForest : BaseDayModule
         return grid;
     }
 
-    private record TreeSquare(GridCoordinate A, GridCoordinate B, GridCoordinate C, GridCoordinate D);
-
-    /// <summary>
-    /// Determines equality based on all 4 points regardless of order
-    /// </summary>
-    private class TreeSquareEqualityComparer : IEqualityComparer<TreeSquare>
+    private class TreeSquare(GridCoordinate a, GridCoordinate b, GridCoordinate c, GridCoordinate d) : IEquatable<TreeSquare>
     {
-        public bool Equals(TreeSquare? sq1, TreeSquare? sq2)
+        public GridCoordinate A { get; } = a;
+        public GridCoordinate B { get; } = b;
+        public GridCoordinate C { get; } = c;
+        public GridCoordinate D { get; } = d;
+
+        public bool Equals(TreeSquare? other)
         {
-            if (sq1 is null || sq2 is null) return false;
-
-            bool IsInOther(GridCoordinate c) => sq2.A == c || sq2.B == c || sq2.C == c || sq2.D == c;
-
-            return IsInOther(sq1.A) && IsInOther(sq1.B) && IsInOther(sq1.C) && IsInOther(sq1.D);
+            if (other is null) return false;
+            bool IsInOther(GridCoordinate c) => other.A == c || other.B == c || other.C == c || other.D == c;
+            return IsInOther(A) && IsInOther(B) && IsInOther(C) && IsInOther(D);
         }
-        public int GetHashCode(TreeSquare obj)
+
+        public override int GetHashCode()
         {
-            var points = new List<GridCoordinate> { obj.A, obj.B, obj.C, obj.D }.OrderBy(p => p.X).ThenBy(p => p.Y).ToList();
+            var points = new List<GridCoordinate> { A, B, C, D }.OrderBy(p => p.X).ThenBy(p => p.Y).ToList();
 
             unchecked
             {
@@ -147,14 +146,14 @@ public class FoggyForest : BaseDayModule
                 return hash;
             }
         }
-    }
+    };
 
     [Fact]
     public void TreeSquare_EqualityTest_InHashset()
     {
         var square1 = new TreeSquare(new GridCoordinate(0, 0), new GridCoordinate(1, 0), new GridCoordinate(1, 1), new GridCoordinate(0, 1));
         var square2 = new TreeSquare(new GridCoordinate(1, 0), new GridCoordinate(1, 1), new GridCoordinate(0, 1), new GridCoordinate(0, 0));
-        var hashSet = new HashSet<TreeSquare>(new TreeSquareEqualityComparer());
+        var hashSet = new HashSet<TreeSquare>();
         hashSet.Add(square1);
         hashSet.Add(square2);
         hashSet.Count.ShouldBe(1); // should only contain one unique square
