@@ -113,7 +113,7 @@ namespace Core.Day05
         }
 
         /// <summary>
-        /// Wraps the supplied button behavior to prevent it from returning a value over 4 digits
+        /// Wraps the supplied button behavior to prevent it from returning a value over a specified number of digits
         /// </summary>
         [DebuggerDisplay("{Description}")]
         public class DigitLimitedButton : IFancyButton
