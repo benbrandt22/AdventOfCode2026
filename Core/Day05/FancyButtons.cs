@@ -7,7 +7,7 @@ namespace Core.Day05
     {
         public interface IPressableFancyButton
         {
-            int Press(int screenInput);
+            long Press(long screenInput);
         }
 
         public interface IFancyButton : IPressableFancyButton
@@ -49,7 +49,7 @@ namespace Core.Day05
             public static Regex ButtonPattern => new(@"\[(?<number>\d+)\]");
             public int Number { get; private set; }
             public void Configure(Match match) => Number = int.Parse(match.Groups["number"].Value);
-            public int Press(int screenInput) => (screenInput * 10) + Number;
+            public long Press(long screenInput) => (screenInput * 10) + Number;
         }
 
         [DebuggerDisplay("Multiply by {Number}")]
@@ -58,7 +58,7 @@ namespace Core.Day05
             public static Regex ButtonPattern => new(@"\[\*(?<number>\d+)\]");
             public int Number { get; private set; }
             public void Configure(Match match) => Number = int.Parse(match.Groups["number"].Value);
-            public int Press(int screenInput) => screenInput * Number;
+            public long Press(long screenInput) => screenInput * Number;
         }
 
         [DebuggerDisplay("Divide by {Number}")]
@@ -67,7 +67,7 @@ namespace Core.Day05
             public static Regex ButtonPattern => new(@"\[/(?<number>\d+)\]");
             public int Number { get; private set; }
             public void Configure(Match match) => Number = int.Parse(match.Groups["number"].Value);
-            public int Press(int screenInput) => (int)Math.Floor((decimal)screenInput / Number);
+            public long Press(long screenInput) => (long)Math.Floor((decimal)screenInput / Number);
         }
 
         [DebuggerDisplay("Replace {A} -> {B}")]
@@ -81,7 +81,7 @@ namespace Core.Day05
                 A = int.Parse(match.Groups["A"].Value);
                 B = int.Parse(match.Groups["B"].Value);
             }
-            public int Press(int screenInput) => int.Parse($"{screenInput:D}".Replace($"{A:D}", $"{B:D}"));
+            public long Press(long screenInput) => long.Parse($"{screenInput:D}".Replace($"{A:D}", $"{B:D}"));
         }
 
         [DebuggerDisplay("Octal")]
@@ -89,10 +89,10 @@ namespace Core.Day05
         {
             public static Regex ButtonPattern => new(@"\[oct\]");
             public void Configure(Match match) { }
-            public int Press(int screenInput)
+            public long Press(long screenInput)
             {
                 var octalString = Convert.ToString(screenInput, 8);
-                return int.Parse(octalString);
+                return long.Parse(octalString);
             }
         }
 
@@ -101,7 +101,7 @@ namespace Core.Day05
         {
             public static Regex ButtonPattern => new(@"\[bksp\]");
             public void Configure(Match match) { }
-            public int Press(int screenInput) => (int)Math.Floor((decimal)screenInput / 10m);
+            public long Press(long screenInput) => (long)Math.Floor((decimal)screenInput / 10m);
         }
     }
 

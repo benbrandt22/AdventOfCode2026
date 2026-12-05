@@ -20,14 +20,14 @@ public class RhythmicFactory : BaseDayModule
         var buttons = LoadButtons(data);
 
         // start with zero from pressing no buttons
-        var allPossibleNumbers = new HashSet<int> { 0 }; // using Hashset since we want unique numbers only
+        var allPossibleNumbers = new HashSet<long> { 0 }; // using Hashset since we want unique numbers only
 
         int totalPresses = 3;
 
-        var previousRoundOutputs = new HashSet<int>(allPossibleNumbers);
+        var previousRoundOutputs = new HashSet<long>(allPossibleNumbers);
         for (int press = 0; press < totalPresses; press++)
         {
-            var thisRoundOutputs = new HashSet<int>();
+            var thisRoundOutputs = new HashSet<long>();
             foreach (var previousRoundScreen in previousRoundOutputs)
             {
                 buttons.ForEach(button =>
