@@ -1,5 +1,6 @@
 ﻿using Core.Shared.Modules;
 using Core.Shared.Extensions;
+using System.Text;
 
 namespace Core.Day04;
 
@@ -12,7 +13,23 @@ public class PerilousPier : BaseDayModule
     [Fact] public void Part1_Sample() => ExecutePart1(SampleData()).ShouldBe(16);
     [Fact] public void Part1() => ExecutePart1(InputData());
 
-    [Fact] public void Part2_Sample() => ExecutePart2(SampleData()).ShouldBe(-1);
+    [Fact] public void Part2_Sample() => ExecutePart2("""
+        rro??
+        ?g
+        ?g???
+        ??r?????
+        ??g?
+        ??
+        yy?v?o
+        ???v
+        b?g??
+        ?y??v?or
+        ????r?o
+        ??
+        ?????
+        ?r??v?r
+        """).ShouldBe(16);
+
     [Fact] public void Part2() => ExecutePart2(InputData());
 
     public long ExecutePart1(string data)
@@ -20,7 +37,7 @@ public class PerilousPier : BaseDayModule
         var barcodes = LoadBarcodes(data);
 
         var shortestInstructions = barcodes
-            .Select(barcode => FindShortestInstruction(barcode))
+            .Select(FindShortestInstruction)
             .ToList();
 
         var solution = shortestInstructions.Sum(i => i.Length);
@@ -30,7 +47,12 @@ public class PerilousPier : BaseDayModule
 
     public long ExecutePart2(string data)
     {
-        var solution = 0;
+        var bigBarcode = new Barcode(string.Concat(data.ToLines(removeEmptyLines: true)));
+        WriteLine($"Big barcode length: {bigBarcode.Length}");
+
+        var instruction = FindShortestInstruction(bigBarcode);
+
+        var solution = instruction.Length;
         WriteLine($"Solution: {solution}");
         return solution;
     }
@@ -44,80 +66,52 @@ public class PerilousPier : BaseDayModule
         return barcodes;
     }
 
-    public string FindShortestInstruction(Barcode barcode)
+    private string FindShortestInstruction(Barcode barcode)
     {
-        var possibleInstructions = new List<string>();
-
-        for (int i = 0; i < barcode.Length; i++)
+        for (int instructionLength = 1; instructionLength <= barcode.Length; instructionLength++)
         {
-            possibleInstructions = GetNextPossibleInstructions(possibleInstructions, barcode.Value[i]);
-            foreach (var possibleInstruction in possibleInstructions)
+            if(TryFindInstruction(barcode, instructionLength, out var instruction))
             {
-                if(barcode.TryPrintInstruction(possibleInstruction))
-                {
-                    WriteLine($"{barcode.Value, -12} => {possibleInstruction, -12} ({possibleInstruction.Length})");
-                    return possibleInstruction;
-                }
+                WriteLine($"{barcode.Value,-12} Found valid instruction: {instruction,-12} ({instruction.Length})");
+                return instruction;
             }
         }
         throw new InvalidOperationException("No valid instruction found for the given barcode.");
     }
 
-    private List<string> GetNextPossibleInstructions(List<string> previousInstructions, char nextChar)
+    private bool TryFindInstruction(Barcode barcode, int instructionLength, out string instruction)
     {
-        var possibleChars = "roygbv";
-        var nextInstructions = new List<string>();
-
-        if(previousInstructions.Count == 0)
+        var instructionBuilder = new StringBuilder(instructionLength);
+        for (int instructionIndex = 0; instructionIndex < instructionLength; instructionIndex++)
         {
-            previousInstructions.Add(string.Empty);
-        }
+            // scan all possible positions along the barcode
+            var possiblesHere = barcode.Value.Skip(instructionIndex).ItemsEvery(instructionLength)
+                .Where(c => c != '?').Distinct().ToList();
 
-        foreach (var prevInstr in previousInstructions)
-        {
-            if(nextChar == '?')
+            if(possiblesHere.Count > 1)
             {
-                foreach (var possibleChar in possibleChars)
-                {
-                    nextInstructions.Add(prevInstr + possibleChar);
-                }
+                // this position does not have a solution, so this instruction length is invalid
+                instruction = string.Empty;
+                return false;
+            }
+            else if (possiblesHere.Count == 1)
+            {
+                instructionBuilder.Append(possiblesHere[0]);
             }
             else
             {
-                nextInstructions.Add(prevInstr + nextChar);
+                // anything can go here
+                instructionBuilder.Append('?');
             }
         }
 
-        return nextInstructions;
+        // we have a workable instruction
+        instruction = instructionBuilder.ToString();
+        return true;
     }
 
-    public class Barcode(string Value)
+    public record Barcode(string Value)
     {
         public int Length => Value.Length;
-
-        public string Value { get; } = Value;
-
-        /// <summary>
-        /// Repeats the given instruction and checks to see if it's valid (true) for this barcode
-        /// </summary>
-        public bool TryPrintInstruction(string instruction)
-        {
-            ArgumentOutOfRangeException.ThrowIfZero(instruction.Length, nameof(instruction));
-            // repeat the instruction out to the length of the barcode value
-            var repeatedToLength = instruction
-                .Repeat((int)Math.Ceiling((decimal)Value.Length / (decimal)instruction.Length))
-                .Substring(0, Value.Length);
-            // compare the repeated instruction to the barcode value
-            for (int i = 0; i < Length; i++)
-            {
-                var currentBarcodeChar = Value[i];
-                if (currentBarcodeChar != '?' && currentBarcodeChar != repeatedToLength[i])
-                {
-                    return false;
-                }
-            }
-            // no issues found
-            return true;
-        }
     }
 }
