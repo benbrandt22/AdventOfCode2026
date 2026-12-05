@@ -42,5 +42,31 @@
             result.ShouldBe(expectedScreen);
         }
 
+        [Theory]
+        // Examples from part 2
+        [InlineData(4096, "[*2]", 8192)] // (still under 4-digit limit)
+        [InlineData(8192, "[*2]", 8192)] // no change
+        // append input
+        [InlineData(123, "[4]", 1234)]
+        [InlineData(1234, "[5]", 1234)]
+        // multiply
+        [InlineData(222, "[*2]", 444)]
+        [InlineData(9999, "[*1]", 9999)]
+        [InlineData(5000, "[*2]", 5000)]
+        public void FourDigitLimitedButton_UpdatesScreen_AsExpected(int initialScreen, string buttonText, int expectedScreen)
+        {
+            var baseButton = Buttons.CreateButton(buttonText);
+            if (baseButton == null)
+            {
+                throw new InvalidOperationException($"No button found for text: {buttonText}");
+            }
+
+            var limitedButton = new Buttons.DigitLimitedButton(baseButton, 4);
+
+            var result = limitedButton.Press(initialScreen);
+
+            result.ShouldBe(expectedScreen);
+        }
+
     }
 }

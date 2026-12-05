@@ -50,28 +50,72 @@ public class RhythmicFactory : BaseDayModule
 
     public long ExecutePart2(string data)
     {
-        var solution = 0;
-        WriteLine($"Solution: {solution}");
+        var buttons = LoadButtons(data, digitLimit: 4);
+
+        // start with zero from pressing no buttons
+        var allPossibleNumbers = new HashSet<long> { 0 }; // using Hashset since we want unique numbers only
+
+        int press = 0;
+
+        var previousRoundOutputs = new HashSet<long>(allPossibleNumbers);
+        while (true)
+        {
+            var thisRoundOutputs = new HashSet<long>();
+            foreach (var previousRoundScreen in previousRoundOutputs)
+            {
+                buttons.ForEach(button =>
+                {
+                    thisRoundOutputs.Add(button.Press(previousRoundScreen));
+                });
+            }
+            // save all the values from this "press" round into our collection of all possible numbers
+            var previousAllOutputCount = allPossibleNumbers.Count;
+            allPossibleNumbers.UnionWith(thisRoundOutputs);
+
+            press++;
+
+            bool newOutputsFound = allPossibleNumbers.Count > previousAllOutputCount;
+
+            if (!newOutputsFound)
+            {
+                // all outputs have been found
+                break;
+            }
+
+            // pass the current round of outputs into the next round
+            previousRoundOutputs = thisRoundOutputs;
+        }
+
+        WriteLine($"Found {allPossibleNumbers.Count} possible outputs after {press} presses");
+
+        var solution = allPossibleNumbers.Sum();
+        WriteLine($"Sum of all possible numbers: {solution}");
         return solution;
     }
 
-    private List<IPressableFancyButton> LoadButtons(string data)
+    private List<IFancyButton> LoadButtons(string data, int? digitLimit = null)
     {
         var buttonTexts = data.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var buttons = new List<IPressableFancyButton>();
+        var buttons = new List<IFancyButton>();
         foreach (var buttonText in buttonTexts)
         {
             var button = Buttons.CreateButton(buttonText);
-            if (button != null)
-            {
-                buttons.Add(button);
-            }
-            else
+            if(button == null)
             {
                 throw new InvalidOperationException($"No button found for text: {buttonText}");
             }
+
+            if (digitLimit != null)
+            {
+                buttons.Add(new DigitLimitedButton(button, digitLimit.Value));
+            }
+            else
+            {
+                buttons.Add(button);
+            }
         }
-        WriteLine($"Loaded {buttons.Count} buttons");
+        WriteLine($"Loaded {buttons.Count} buttons:");
+        buttons.ForEach(b => WriteLine($"  {b.Description}"));
         return buttons;
     }
 
