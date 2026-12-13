@@ -52,16 +52,19 @@ namespace Core.Shared
         /// <summary>
         /// Translates the coordinate in the given direction by the given distance, returning a new coordinate
         /// </summary>
-        public GridCoordinate Translate(GridDirection direction, int distance = 1) =>
-            new(X + (direction.dX * distance), Y + (direction.dY * distance));
+        public GridCoordinate Translate(GridVector direction, int distance = 1) => this + (direction * distance);
 
         public bool IsInBounds<T>(Grid<T> grid)
         {
             return X >= 0 && X < grid.Width && Y >= 0 && Y < grid.Height;
         }
+
+        public static GridVector operator -(GridCoordinate a, GridCoordinate b) => new GridVector(a.X - b.X, a.Y - b.Y);
+
+        public static GridCoordinate operator +(GridCoordinate c, GridVector v) => new GridCoordinate(c.X + v.dX, c.Y + v.dY);
     }
 
-    public record GridDirection(int dX, int dY, GridDirection.DirectionName Name)
+    public record GridDirection(int dX, int dY, GridDirection.DirectionName Name) : GridVector(dX, dY)
     {
         public static readonly GridDirection Up = new(0, -1, DirectionName.Up);
         public static readonly GridDirection Down = new(0, 1, DirectionName.Down);
@@ -80,6 +83,14 @@ namespace Core.Shared
             Up, Down, Left, Right,
             UpLeft, UpRight, DownLeft, DownRight
         }
+    }
+
+    [DebuggerDisplay("(dx{X}, dy{Y})")]
+    public record GridVector(int dX, int dY)
+    {
+        public static GridVector operator +(GridVector a, GridVector b) => new GridVector(a.dX + b.dX, a.dY + b.dY);
+        public static GridVector operator *(GridVector a, int scalar) => new GridVector(a.dX * scalar, a.dY * scalar);
+        public static GridVector operator *(int scalar, GridVector a) => a * scalar;
     }
 
     public static class GridExtensions
