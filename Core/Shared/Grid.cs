@@ -49,6 +49,8 @@ namespace Core.Shared
     [DebuggerDisplay("(x{X}, y{Y})")]
     public record GridCoordinate(int X, int Y)
     {
+        public override string ToString() => $"({X},{Y})";
+
         /// <summary>
         /// Translates the coordinate in the given direction by the given distance, returning a new coordinate
         /// </summary>
@@ -88,6 +90,7 @@ namespace Core.Shared
     [DebuggerDisplay("(dx{X}, dy{Y})")]
     public record GridVector(int dX, int dY)
     {
+        public override string ToString() => $"({dX},{dY})";
         public static GridVector operator +(GridVector a, GridVector b) => new GridVector(a.dX + b.dX, a.dY + b.dY);
         public static GridVector operator *(GridVector a, int scalar) => new GridVector(a.dX * scalar, a.dY * scalar);
         public static GridVector operator *(int scalar, GridVector a) => a * scalar;
