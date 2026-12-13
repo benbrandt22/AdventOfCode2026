@@ -1,6 +1,8 @@
-﻿using Core.Shared.Modules;
+﻿using Core.Shared;
 using Core.Shared.Extensions;
+using Core.Shared.Modules;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace Core.Day06;
 
@@ -23,7 +25,6 @@ public class ObscuredAirfield : BaseDayModule
     [Fact] public void Part1_Sample() => ExecutePart1(_sampleData).ShouldBe(6);
     [Fact] public void Part1() => ExecutePart1(InputData());
 
-    [Fact] public void Part2_Sample() => ExecutePart2(_sampleData).ShouldBe(-1);
     [Fact] public void Part2() => ExecutePart2(InputData());
 
     public long ExecutePart1(string data)
@@ -47,11 +48,52 @@ public class ObscuredAirfield : BaseDayModule
         return solution;
     }
 
-    public long ExecutePart2(string data)
+    public string ExecutePart2(string data)
     {
-        var solution = 0;
-        WriteLine($"Solution: {solution}");
-        return solution;
+        var nodes = LoadLightNodes(data);
+        var grid = BuildGrid(nodes);
+        //WriteLine(grid.Visualize(n => $"[{n.Id,4}]"));
+
+        GridCoordinate GetCoordById(int id) => grid.AllCoordinates().First(c => grid[c].Id == id);
+
+        var cTarget = GetCoordById(2026);
+        var c1 = GetCoordById(1);
+        var c2 = GetCoordById(2);
+        var c3 = GetCoordById(3);
+
+        // Target coordinates (x,y) specified in the problem
+        var target1 = new GridCoordinate(47, 30);
+        var target2 = new GridCoordinate(29, 59);
+        var target3 = new GridCoordinate(56, 35);
+
+        bool[] bools = [false, true];
+        foreach (bool swapAxes in bools)
+            foreach (bool flipX in bools)
+                foreach (bool flipY in bools)
+                {
+                    // get updated target coordinate
+                    var u1 = Orient(c1, swapAxes, flipX, flipY);
+                    var u2 = Orient(c2, swapAxes, flipX, flipY);
+                    var u3 = Orient(c3, swapAxes, flipX, flipY);
+
+                    // check relative distances between the three oriented checkpoints to see if they match the target
+                    bool match2 = (u2.X - u1.X) == target2.X - target1.X && (u2.Y - u1.Y) == target2.Y - target1.Y;
+                    bool match3 = (u3.X - u1.X) == target3.X - target1.X && (u3.Y - u1.Y) == target3.Y - target1.Y;
+
+                    if (match2 && match3)
+                    {
+                        // offset the target coordinate to match the coordinate system of the 3 targets
+                        var orientedTarget = Orient(cTarget, swapAxes, flipX, flipY);
+                        int finalX = target1.X + (orientedTarget.X - u1.X);
+                        int finalY = target1.Y + (orientedTarget.Y - u1.Y);
+                        var solution = $"{finalX},{finalY}";
+
+                        WriteLine($"Solution: {solution}");
+                        return solution;
+                    }
+                }
+
+        throw new Exception("No valid transformation found");
     }
 
     private Dictionary<int,LightNode> LoadLightNodes(string data)
@@ -143,5 +185,55 @@ public class ObscuredAirfield : BaseDayModule
                 }
             }
         }
+    }
+
+    private Grid<LightNode> BuildGrid(Dictionary<int, LightNode> graph)
+    {
+        var sidelength = (int)Math.Sqrt(graph.Count);
+        var grid = new Grid<LightNode>(sidelength, sidelength);
+
+        // choose a corner at random and use it and it's neighbors to populate the top-left
+        var corner = graph.Values.Where(n => n.IsCorner).First();
+        grid[0, 0] = corner;
+        grid[1, 0] = corner.Neighbors[0];
+        grid[0, 1] = corner.Neighbors[1];
+
+        // populate the top row
+        for (int x = 2; x < grid.Width; x++)
+        {
+            var nodeForCurrentCoord = graph.Values.Single(n =>
+                (n.IsEdge || n.IsCorner) // edge or corner
+                && n.Neighbors.Any(nbr => nbr.Id == grid[x - 1, 0].Id) // is a neighbor to the previous one
+                && n.Id != grid[x - 2, 0].Id); // isn't the node on the other side
+            grid[x, 0] = nodeForCurrentCoord;
+        }
+        // populate the left column
+        for (int y = 2; y < grid.Height; y++)
+        {
+            var nodeForCurrentCoord = graph.Values.Single(n =>
+                (n.IsEdge || n.IsCorner) // edge or corner
+                && n.Neighbors.Any(nbr => nbr.Id == grid[0, y - 1].Id) // is a neighbor to the previous one
+                && n.Id != grid[0, y - 2].Id); // isn't the node on the other side
+            grid[0, y] = nodeForCurrentCoord;
+        }
+        // populate the remaining area
+        for (int x = 1; x < grid.Width; x++)
+        {
+            for (int y = 1; y < grid.Height; y++)
+            {
+                var nodeAboveNeighbors = grid[x, y - 1].Neighbors.Select(n => n.Id);
+                var nodeLeftNeighbors = grid[x - 1, y].Neighbors.Select(n => n.Id);
+                var commonNeighborId = nodeAboveNeighbors.Intersect(nodeLeftNeighbors).Where(id => id != grid[x - 1, y - 1].Id).Single();
+                grid[x, y] = graph[commonNeighborId];
+            }
+        }
+        return grid;
+    }
+
+    private static GridCoordinate Orient(GridCoordinate coord, bool swapAxes, bool flipX, bool flipY)
+    {
+        var x2 = flipX ? -coord.X : coord.X;
+        var y2 = flipY ? -coord.Y : coord.Y;
+        return swapAxes ? new(y2, x2) : new(x2, y2);
     }
 }

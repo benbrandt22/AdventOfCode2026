@@ -10,6 +10,8 @@ namespace Core.Shared
     {
         private readonly T[,] _array;
 
+        public Grid(int width, int height) : this(new T[width, height]) { }
+
         public Grid(T[,] array)
         {
             _array = array;
