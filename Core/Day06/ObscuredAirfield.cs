@@ -77,16 +77,17 @@ public class ObscuredAirfield : BaseDayModule
                     var u3 = Orient(c3, swapAxes, flipX, flipY);
 
                     // check relative distances between the three oriented checkpoints to see if they match the target
-                    bool match2 = (u2.X - u1.X) == target2.X - target1.X && (u2.Y - u1.Y) == target2.Y - target1.Y;
-                    bool match3 = (u3.X - u1.X) == target3.X - target1.X && (u3.Y - u1.Y) == target3.Y - target1.Y;
+                    bool match2 = u2 - u1 == target2 - target1;
+                    bool match3 = u3 - u1 == target3 - target1;
 
                     if (match2 && match3)
                     {
                         // offset the target coordinate to match the coordinate system of the 3 targets
                         var orientedTarget = Orient(cTarget, swapAxes, flipX, flipY);
-                        int finalX = target1.X + (orientedTarget.X - u1.X);
-                        int finalY = target1.Y + (orientedTarget.Y - u1.Y);
-                        var solution = $"{finalX},{finalY}";
+                        var delta = target1 - u1;
+                        var final = orientedTarget + delta;
+
+                        var solution = $"{final.X},{final.Y}";
 
                         WriteLine($"Solution: {solution}");
                         return solution;
