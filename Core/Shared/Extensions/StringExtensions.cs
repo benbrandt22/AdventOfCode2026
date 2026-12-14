@@ -4,6 +4,18 @@ namespace Core.Shared.Extensions
 {
     public static class StringExtensions
     {
+        /// <summary>
+        /// Reverses a string
+        /// </summary>
+        public static string? Reverse(this string? input)
+        {
+            if (string.IsNullOrEmpty(input)) return input;
+
+            char[] chars = input.ToCharArray();
+            Array.Reverse(chars);
+            return new string(chars);
+        }
+
         extension(string source) //TODO: stop using extension blocks for basic methods
         {
             /// <summary>
@@ -52,6 +64,7 @@ namespace Core.Shared.Extensions
                 }
                 return new Grid<char>(charArray);
             }
+
         }
 
         extension(IEnumerable<string> strings)

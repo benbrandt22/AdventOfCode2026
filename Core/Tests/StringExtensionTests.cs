@@ -19,5 +19,16 @@ namespace Core.Tests
             result.ShouldBe(expected);
         }
 
+        [Theory]
+        [InlineData(null, null)]
+        [InlineData("", "")]
+        [InlineData("A", "A")]
+        [InlineData("Abc", "cbA")]
+        public void StringReverse_ReturnsExpectedString(string? input, string? expected)
+        {
+            var result = input.Reverse();
+            result.ShouldBe(expected);
+        }
+
     }
 }
