@@ -59,9 +59,9 @@ public class LavaFlows : BaseDayModule
     public long ExecutePart2(string data)
     {
         throw new NotImplementedException();
-        var solution = 0;
-        WriteLine($"Solution: {solution}");
-        return solution;
+        //var solution = 0;
+        //WriteLine($"Solution: {solution}");
+        //return solution;
     }
 
     private List<ILocationInstruction> LoadInstructions(string data)
