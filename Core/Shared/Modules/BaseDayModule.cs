@@ -23,7 +23,7 @@ namespace Core.Shared.Modules
         /// <summary>
         /// Writes the provided line to the test output, followed by <see cref="Environment.NewLine"/>.
         /// </summary>
-        public void WriteLine(string? line) => _testOutputHelper.WriteLine(line ?? string.Empty);
+        public void WriteLine(string? line = null) => _testOutputHelper.WriteLine(line ?? string.Empty);
 
         /// <summary>
         /// Writes each of the provided lines to the test output,
